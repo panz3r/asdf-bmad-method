@@ -44,7 +44,7 @@ asdf install bmad-method latest
 ### Install a specific stable version
 
 ```sh
-asdf install bmad-method 3.2.1
+asdf install bmad-method 6.3.0
 ```
 
 ### Install the `next` (pre-release) channel
@@ -59,10 +59,10 @@ asdf install bmad-method next
 
 ```sh
 # Global default
-asdf global bmad-method latest
+asdf set -u bmad-method latest
 
 # Per-project (writes .tool-versions)
-asdf local bmad-method latest
+asdf set bmad-method latest
 ```
 
 ### Verify installation
