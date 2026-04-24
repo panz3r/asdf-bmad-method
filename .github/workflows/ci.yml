@@ -35,7 +35,7 @@ jobs:
         run: shfmt -i 2 -d bin/ lib/
 
   test:
-    needs: [lint]
+    needs: [lint, format]
     strategy:
       fail-fast: false
       matrix:
