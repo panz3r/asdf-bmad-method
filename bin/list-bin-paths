@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# asdf-bmad-method: bin/list-bin-paths
+# Outputs the directory (relative to ASDF_INSTALL_PATH) that contains the
+# tool's executables, so asdf can generate shims for them.
+
+echo "${ASDF_INSTALL_PATH}/bin"

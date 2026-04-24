@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# asdf-bmad-method: bin/install
+#
+# Environment variables provided by asdf:
+#   ASDF_INSTALL_TYPE    – "version" or "ref"
+#   ASDF_INSTALL_VERSION – the version string (or "next" for the next channel)
+#   ASDF_INSTALL_PATH    – directory where the tool should be installed
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib/utils.bash
+source "${SCRIPT_DIR}/../lib/utils.bash"
+
+install_version="${ASDF_INSTALL_VERSION}"
+install_path="${ASDF_INSTALL_PATH}"
+
+# ------------------------------------------------------------------
+# Validate runtime dependencies
+# ------------------------------------------------------------------
+check_node_version
+check_npm
+
+# ------------------------------------------------------------------
+# Resolve 'next' channel to a concrete version
+# ------------------------------------------------------------------
+resolved_version="$install_version"
+if [ "$install_version" = "next" ]; then
+  info "Resolving 'next' dist-tag..."
+  resolved_version="$(resolve_dist_tag next)"
+  info "Resolved 'next' → ${resolved_version}"
+fi
+
+# ------------------------------------------------------------------
+# Install via npm into the asdf install path
+# ------------------------------------------------------------------
+info "Installing ${PACKAGE_NAME}@${resolved_version} into ${install_path}"
+
+npm install \
+  --prefix "${install_path}" \
+  --no-save \
+  --no-package-lock \
+  "${PACKAGE_NAME}@${resolved_version}" \
+  >/dev/null
+
+# ------------------------------------------------------------------
+# Verify the expected binaries exist
+# ------------------------------------------------------------------
+for binary in bmad bmad-method; do
+  if [ ! -f "${install_path}/bin/${binary}" ] && [ ! -L "${install_path}/bin/${binary}" ]; then
+    fail "Installation succeeded but '${binary}' binary not found at '${install_path}/bin/${binary}'"
+  fi
+done
+
+info "Successfully installed ${PACKAGE_NAME}@${resolved_version}"

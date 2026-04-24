@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# asdf-bmad-method: bin/list-all
+# Lists all installable stable versions of bmad-method (space-separated).
+# The special 'next' channel is not listed here; install it with:
+#   asdf install bmad-method next
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib/utils.bash
+source "${SCRIPT_DIR}/../lib/utils.bash"
+
+list_stable_versions
+echo ""

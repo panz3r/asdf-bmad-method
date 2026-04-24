@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# asdf-bmad-method: bin/help.overview
+
+cat <<'EOF'
+BMAD Method (Breakthrough Method for Agile AI Driven Development) is a battle-tested 
+methodology and toolkit for AI-assisted software development with structured agents,
+roles, and workflows.
+
+This asdf plugin installs bmad-method from npm and exposes the following
+executables as asdf shims:
+  • bmad           – main CLI entry point
+  • bmad-method    – alias for the same CLI
+
+Stable releases:
+  asdf install bmad-method latest
+  asdf install bmad-method <version>
+
+Pre-release (next channel):
+  asdf install bmad-method next
+
+Prerequisites:
+  • Node.js >= 20 must be installed before installing bmad-method.
+  • curl is required for version listing.
+
+Source: https://github.com/bmad-code-org/BMAD-METHOD
+npm:    https://www.npmjs.com/package/bmad-method
+EOF

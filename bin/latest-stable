@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# asdf-bmad-method: bin/latest-stable
+# Prints the latest stable version of bmad-method (the 'latest' npm dist-tag).
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib/utils.bash
+source "${SCRIPT_DIR}/../lib/utils.bash"
+
+latest_stable_version
+echo ""

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# asdf-bmad-method: bin/download
+#
+# asdf calls this before bin/install to download/prepare the source.
+# For this npm-based plugin, all fetching is handled by npm at install
+# time, so this script is a no-op.
+
+: # intentional no-op
