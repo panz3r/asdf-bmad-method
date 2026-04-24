@@ -1,0 +1,103 @@
+name: Bug Report
+description: Report a bug in the asdf-bmad-method plugin
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill in as much detail as possible.
+
+  - type: input
+    id: asdf-version
+    attributes:
+      label: asdf version
+      description: Output of `asdf version`
+      placeholder: "e.g. v0.16.7"
+    validations:
+      required: true
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version / commit
+      description: Output of `asdf plugin list --urls` or the git commit SHA of the plugin
+      placeholder: "e.g. main@abc1234"
+    validations:
+      required: false
+
+  - type: input
+    id: bmad-version
+    attributes:
+      label: bmad-method version
+      description: The version you were trying to install or use (output of `bmad --version`)
+      placeholder: "e.g. 7.0.0"
+    validations:
+      required: false
+
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js version
+      description: Output of `node --version`
+      placeholder: "e.g. v22.3.0"
+    validations:
+      required: true
+
+  - type: input
+    id: npm-version
+    attributes:
+      label: npm version
+      description: Output of `npm --version`
+      placeholder: "e.g. 10.8.1"
+    validations:
+      required: false
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "e.g. macOS 15.2 (arm64), Ubuntu 24.04"
+    validations:
+      required: true
+
+  - type: input
+    id: shell
+    attributes:
+      label: Shell
+      placeholder: "e.g. bash 5.2, zsh 5.9"
+    validations:
+      required: false
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands to reproduce the issue
+      placeholder: |
+        1. asdf plugin add bmad-method ...
+        2. asdf install bmad-method latest
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include the full error output if available
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+    validations:
+      required: false
