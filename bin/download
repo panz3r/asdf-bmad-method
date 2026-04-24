@@ -3,8 +3,57 @@ set -euo pipefail
 
 # asdf-bmad-method: bin/download
 #
-# asdf calls this before bin/install to download/prepare the source.
-# For this npm-based plugin, all fetching is handled by npm at install
-# time, so this script is a no-op.
+# asdf calls this before bin/install.  Downloads the npm tarball for the
+# requested version into $ASDF_DOWNLOAD_PATH so bin/install can work offline
+# and so asdf can handle caching/cleanup.
 
-: # intentional no-op
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib/utils.bash
+source "${SCRIPT_DIR}/../lib/utils.bash"
+
+install_type="${ASDF_INSTALL_TYPE:-version}"
+install_version="${ASDF_INSTALL_VERSION}"
+download_path="${ASDF_DOWNLOAD_PATH}"
+
+if [ "$install_type" != "version" ]; then
+  fail "Install type '${install_type}' is not supported. Only 'version' installs are supported."
+fi
+
+check_node_version
+check_npm
+check_curl
+
+mkdir -p "$download_path"
+
+# Resolve 'next' dist-tag to a concrete version
+resolved_version="$install_version"
+if [ "$install_version" = "next" ]; then
+  info "Resolving 'next' dist-tag..."
+  resolved_version="$(resolve_dist_tag next)"
+  info "Resolved 'next' → ${resolved_version}"
+fi
+
+# Fetch the authoritative tarball URL from the registry metadata
+info "Fetching tarball URL for ${PACKAGE_NAME}@${resolved_version}..."
+tarball_url="$(fetch_url "${NPM_REGISTRY}/${PACKAGE_NAME}/${resolved_version}" | node -e "
+  'use strict';
+  let d = '';
+  process.stdin.on('data', c => d += c);
+  process.stdin.on('end', () => {
+    const meta = JSON.parse(d);
+    if (!meta.dist || !meta.dist.tarball) {
+      process.stderr.write('tarball URL not found in registry metadata\n');
+      process.exit(1);
+    }
+    process.stdout.write(meta.dist.tarball);
+  });
+")"
+
+info "Downloading ${PACKAGE_NAME}@${resolved_version}..."
+curl -fsSL "$tarball_url" -o "${download_path}/package.tgz" \
+  || fail "Failed to download tarball from ${tarball_url}"
+
+# Persist the resolved version so bin/install doesn't need to re-resolve it
+printf '%s' "$resolved_version" > "${download_path}/.resolved-version"
+
+info "Downloaded ${PACKAGE_NAME}@${resolved_version} to ${download_path}"

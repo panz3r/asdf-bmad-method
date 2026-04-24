@@ -4,16 +4,23 @@ set -euo pipefail
 # asdf-bmad-method: bin/install
 #
 # Environment variables provided by asdf:
-#   ASDF_INSTALL_TYPE    – "version" or "ref"
-#   ASDF_INSTALL_VERSION – the version string (or "next" for the next channel)
+#   ASDF_INSTALL_TYPE    – "version" (only supported type)
+#   ASDF_INSTALL_VERSION – the version string (or "next" for the pre-release channel)
 #   ASDF_INSTALL_PATH    – directory where the tool should be installed
+#   ASDF_DOWNLOAD_PATH   – (optional) directory prepared by bin/download
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib/utils.bash
 source "${SCRIPT_DIR}/../lib/utils.bash"
 
+install_type="${ASDF_INSTALL_TYPE:-version}"
 install_version="${ASDF_INSTALL_VERSION}"
 install_path="${ASDF_INSTALL_PATH}"
+download_path="${ASDF_DOWNLOAD_PATH:-}"
+
+if [ "$install_type" != "version" ]; then
+  fail "Install type '${install_type}' is not supported. Only 'version' installs are supported."
+fi
 
 # ------------------------------------------------------------------
 # Validate runtime dependencies
@@ -22,26 +29,38 @@ check_node_version
 check_npm
 
 # ------------------------------------------------------------------
-# Resolve 'next' channel to a concrete version
+# Install: prefer the pre-downloaded tarball, fall back to live npm
 # ------------------------------------------------------------------
-resolved_version="$install_version"
-if [ "$install_version" = "next" ]; then
-  info "Resolving 'next' dist-tag..."
-  resolved_version="$(resolve_dist_tag next)"
-  info "Resolved 'next' → ${resolved_version}"
+if [ -n "$download_path" ] && [ -f "${download_path}/package.tgz" ]; then
+  # Read the resolved version written by bin/download (handles 'next' alias)
+  resolved_version="$install_version"
+  if [ -f "${download_path}/.resolved-version" ]; then
+    resolved_version="$(cat "${download_path}/.resolved-version")"
+  fi
+  # Resolve to an absolute path so npm doesn't misinterpret it as a git repo
+  tarball_abs="$(cd "${download_path}" && pwd)/package.tgz"
+  info "Installing ${PACKAGE_NAME}@${resolved_version} from downloaded tarball..."
+  npm install \
+    --global \
+    --prefix "${install_path}" \
+    "$tarball_abs" \
+    >/dev/null
+else
+  # Fallback: resolve version and install directly from the registry
+  resolved_version="$install_version"
+  if [ "$install_version" = "next" ]; then
+    check_curl
+    info "Resolving 'next' dist-tag..."
+    resolved_version="$(resolve_dist_tag next)"
+    info "Resolved 'next' → ${resolved_version}"
+  fi
+  info "Installing ${PACKAGE_NAME}@${resolved_version} from registry..."
+  npm install \
+    --global \
+    --prefix "${install_path}" \
+    "${PACKAGE_NAME}@${resolved_version}" \
+    >/dev/null
 fi
-
-# ------------------------------------------------------------------
-# Install via npm into the asdf install path
-# ------------------------------------------------------------------
-info "Installing ${PACKAGE_NAME}@${resolved_version} into ${install_path}"
-
-npm install \
-  --prefix "${install_path}" \
-  --no-save \
-  --no-package-lock \
-  "${PACKAGE_NAME}@${resolved_version}" \
-  >/dev/null
 
 # ------------------------------------------------------------------
 # Verify the expected binaries exist

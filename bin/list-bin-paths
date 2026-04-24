@@ -2,7 +2,10 @@
 set -euo pipefail
 
 # asdf-bmad-method: bin/list-bin-paths
-# Outputs the directory (relative to ASDF_INSTALL_PATH) that contains the
-# tool's executables, so asdf can generate shims for them.
+# Outputs the directory relative to ASDF_INSTALL_PATH that contains the
+# tool's executables.  asdf prepends ASDF_INSTALL_PATH itself, so this
+# must be a relative path, not an absolute one.
+#
+# npm install --global --prefix <path> places executables under <path>/bin/.
 
-echo "${ASDF_INSTALL_PATH}/bin"
+echo "bin"
