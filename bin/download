@@ -50,10 +50,10 @@ tarball_url="$(fetch_url "${NPM_REGISTRY}/${PACKAGE_NAME}/${resolved_version}" |
 ")"
 
 info "Downloading ${PACKAGE_NAME}@${resolved_version}..."
-curl -fsSL "$tarball_url" -o "${download_path}/package.tgz" \
-  || fail "Failed to download tarball from ${tarball_url}"
+curl -fsSL "$tarball_url" -o "${download_path}/package.tgz" ||
+  fail "Failed to download tarball from ${tarball_url}"
 
 # Persist the resolved version so bin/install doesn't need to re-resolve it
-printf '%s' "$resolved_version" > "${download_path}/.resolved-version"
+printf '%s' "$resolved_version" >"${download_path}/.resolved-version"
 
 info "Downloaded ${PACKAGE_NAME}@${resolved_version} to ${download_path}"
