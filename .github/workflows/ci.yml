@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Run ShellCheck
-        run: shellcheck bin/* lib/*
+        run: shellcheck -x -P SCRIPTDIR bin/* lib/*
 
   format:
     runs-on: ubuntu-latest
